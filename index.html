@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Manufacturing Intelligence — Optimization Engine</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: #1e2d45;
+      --accent: #00e5ff;
+      --accent2: #7c3aed;
+      --green: #10b981;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --mono: 'Space Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,14,26,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 32px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .logo-text { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 1px; }
+    .logo-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    nav { display: flex; gap: 4px; }
+    nav button {
+      background: none; border: none; color: var(--muted);
+      font-family: var(--sans); font-size: 13px; cursor: pointer;
+      padding: 8px 16px; border-radius: 6px;
+      transition: all 0.2s;
+    }
+    nav button:hover, nav button.active {
+      background: var(--surface2); color: var(--text);
+    }
+    nav button.active { color: var(--accent); }
+    .status-pill {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11px;
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);
+      color: var(--green); padding: 6px 12px; border-radius: 20px;
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:0.4; } }
+
+    /* PAGES */
+    .page { display: none; padding: 32px; max-width: 1400px; margin: 0 auto; }
+    .page.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from{ opacity:0; transform: translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+
+    /* HERO */
+    .hero {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+      align-items: center; padding: 48px 0;
+    }
+    .hero-title { font-size: 48px; font-weight: 700; line-height: 1.15; }
+    .hero-title .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-desc { margin-top: 16px; color: var(--muted); font-size: 16px; line-height: 1.7; }
+    .hero-btns { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0099cc);
+      color: #000; font-weight: 600; border: none;
+      padding: 12px 28px; border-radius: 8px; cursor: pointer;
+      font-family: var(--sans); font-size: 14px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,229,255,0.3); }
+    .btn-outline {
+      background: none; border: 1px solid var(--border); color: var(--text);
+      padding: 12px 28px; border-radius: 8px; cursor: pointer;
+      font-family: var(--sans); font-size: 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--accent); background: rgba(0,229,255,0.05); }
+
+    /* HERO VISUAL */
+    .hero-visual {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative; overflow: hidden;
+    }
+    .hero-visual::before {
+      content: ''; position: absolute; top: 0; right: 0;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(0,229,255,0.08), transparent 70%);
+      border-radius: 50%;
+    }
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .metric-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
+      transition: border-color 0.2s;
+    }
+    .metric-card:hover { border-color: var(--accent); }
+    .metric-label { font-size: 11px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: 1px; }
+    .metric-value { font-size: 28px; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+    .metric-value.green { color: var(--green); }
+    .metric-value.cyan { color: var(--accent); }
+    .metric-value.purple { color: #a78bfa; }
+    .metric-value.orange { color: var(--orange); }
+    .metric-delta { font-size: 11px; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+    .delta-up { color: var(--green); }
+    .delta-down { color: var(--red); }
+
+    /* SECTION TITLE */
+    .section-header { margin-bottom: 24px; }
+    .section-title { font-size: 22px; font-weight: 600; }
+    .section-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .tag {
+      display: inline-block; background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.2);
+      color: var(--accent); font-family: var(--mono); font-size: 10px;
+      padding: 3px 8px; border-radius: 4px; letter-spacing: 1px; margin-bottom: 8px;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px;
+      transition: border-color 0.25s;
+    }
+    .card:hover { border-color: rgba(0,229,255,0.2); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+
+    /* OPTIMIZER PAGE */
+    .optimizer-layout { display: grid; grid-template-columns: 320px 1fr; gap: 24px; }
+    .params-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+    .param-group { margin-bottom: 24px; }
+    .param-label {
+      font-size: 12px; color: var(--muted); font-family: var(--mono);
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .param-val { color: var(--accent); font-weight: 700; }
+    input[type=range] {
+      width: 100%; height: 4px; -webkit-appearance: none; appearance: none;
+      background: var(--border); border-radius: 2px; outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--accent); cursor: pointer;
+      box-shadow: 0 0 8px rgba(0,229,255,0.5);
+    }
+    .weight-sliders { display: flex; flex-direction: column; gap: 12px; }
+    .weight-row { display: flex; align-items: center; gap: 12px; }
+    .weight-name { font-size: 12px; color: var(--muted); width: 120px; flex-shrink: 0; }
+    .weight-bar {
+      height: 6px; border-radius: 3px; flex: 1;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.3s;
+    }
+    .weight-num { font-family: var(--mono); font-size: 12px; color: var(--accent); width: 32px; text-align: right; }
+
+    /* PARETO CHART CONTAINER */
+    .chart-area { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+    .chart-wrap { position: relative; height: 320px; }
+    canvas { border-radius: 8px; }
+
+    /* GOLDEN SIGNATURE CARDS */
+    .gs-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; cursor: pointer;
+      transition: all 0.25s; position: relative; overflow: hidden;
+    }
+    .gs-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .gs-card.selected { border-color: var(--accent); background: rgba(0,229,255,0.05); }
+    .gs-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .gs-card:hover::before, .gs-card.selected::before { opacity: 1; }
+    .gs-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .gs-metrics { display: flex; gap: 12px; flex-wrap: wrap; }
+    .gs-metric { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .gs-metric span { color: var(--text); }
+    .gs-badge {
+      display: inline-block; font-size: 10px; font-family: var(--mono);
+      padding: 2px 8px; border-radius: 4px; margin-bottom: 8px;
+    }
+    .badge-green { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .badge-purple { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+    .badge-orange { background: rgba(245,158,11,0.15); color: var(--orange); border: 1px solid rgba(245,158,11,0.3); }
+    .badge-cyan { background: rgba(0,229,255,0.1); color: var(--accent); border: 1px solid rgba(0,229,255,0.2); }
+
+    /* SIMULATION */
+    .sim-output { min-height: 100px; }
+    .recommendation-box {
+      background: rgba(0,229,255,0.05); border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 10px; padding: 20px; margin-top: 16px;
+    }
+    .rec-title { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 1px; margin-bottom: 12px; }
+    .rec-params { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .rec-param { background: var(--surface); border-radius: 8px; padding: 12px; }
+    .rec-param-name { font-size: 10px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; }
+    .rec-param-val { font-size: 18px; font-weight: 700; font-family: var(--mono); color: var(--accent); margin-top: 4px; }
+    .rec-param-unit { font-size: 10px; color: var(--muted); }
+    .action-btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .btn-accept {
+      background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4);
+      color: var(--green); font-family: var(--sans); font-size: 13px;
+      padding: 10px 20px; border-radius: 8px; cursor: pointer;
+      transition: all 0.2s; font-weight: 600;
+    }
+    .btn-accept:hover { background: rgba(16,185,129,0.25); }
+    .btn-reject {
+      background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+      color: var(--red); font-family: var(--sans); font-size: 13px;
+      padding: 10px 20px; border-radius: 8px; cursor: pointer;
+      transition: all 0.2s; font-weight: 600;
+    }
+    .btn-reject:hover { background: rgba(239,68,68,0.2); }
+    .btn-reprioritize {
+      background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.3);
+      color: #a78bfa; font-family: var(--sans); font-size: 13px;
+      padding: 10px 20px; border-radius: 8px; cursor: pointer;
+      transition: all 0.2s; font-weight: 600;
+    }
+    .btn-reprioritize:hover { background: rgba(124,58,237,0.2); }
+
+    /* TIMELINE / BATCH */
+    .batch-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      transition: background 0.2s; border-radius: 6px; padding-left: 8px;
+    }
+    .batch-row:hover { background: var(--surface2); }
+    .batch-num { font-family: var(--mono); font-size: 12px; color: var(--muted); width: 60px; }
+    .batch-bar-wrap { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .batch-bars { display: flex; gap: 6px; align-items: center; }
+    .mini-bar {
+      height: 8px; border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    .bar-energy { background: linear-gradient(90deg, var(--accent), #0099cc); }
+    .bar-yield { background: linear-gradient(90deg, var(--green), #059669); }
+    .bar-co2 { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .batch-status { width: 80px; text-align: right; }
+    .status-tag { font-size: 10px; font-family: var(--mono); padding: 2px 8px; border-radius: 4px; }
+    .st-opt { background: rgba(16,185,129,0.15); color: var(--green); }
+    .st-warn { background: rgba(245,158,11,0.15); color: var(--orange); }
+    .st-normal { background: rgba(100,116,139,0.15); color: var(--muted); }
+
+    /* ALERTS */
+    .alert-item {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 12px; border-radius: 8px; margin-bottom: 8px;
+      border: 1px solid;
+    }
+    .alert-warn { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.25); }
+    .alert-info { background: rgba(0,229,255,0.05); border-color: rgba(0,229,255,0.15); }
+    .alert-success { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.25); }
+    .alert-icon { font-size: 16px; margin-top: 1px; }
+    .alert-text { flex: 1; }
+    .alert-title { font-size: 13px; font-weight: 600; }
+    .alert-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .alert-time { font-size: 10px; color: var(--muted); font-family: var(--mono); white-space: nowrap; }
+
+    /* LIVE TICKER */
+    .live-ticker {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+      display: flex; align-items: center; gap: 0;
+      margin-bottom: 24px;
+    }
+    .ticker-label {
+      background: var(--accent); color: #000;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      padding: 8px 14px; white-space: nowrap; letter-spacing: 1px;
+    }
+    .ticker-content {
+      flex: 1; overflow: hidden; padding: 0 16px;
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      white-space: nowrap;
+      animation: tickerScroll 20s linear infinite;
+    }
+    @keyframes tickerScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* PROGRESS RING */
+    .progress-ring-wrap { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; }
+    .ring-label { font-size: 11px; color: var(--muted); font-family: var(--mono); text-align: center; }
+
+    /* DIVIDER */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 32px; right: 32px; z-index: 999;
+      background: var(--surface2); border: 1px solid var(--green);
+      color: var(--text); padding: 16px 20px; border-radius: 10px;
+      font-size: 13px; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      max-width: 320px; display: flex; gap: 10px; align-items: flex-start;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.error { border-color: var(--red); }
+    #toast.warn { border-color: var(--orange); }
+    .toast-icon { font-size: 18px; flex-shrink: 0; }
+    .toast-msg { flex: 1; }
+    .toast-title { font-weight: 600; margin-bottom: 2px; }
+    .toast-sub { font-size: 11px; color: var(--muted); }
+
+    /* OVERVIEW STATS */
+    .stat-big {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; transition: border-color 0.2s;
+    }
+    .stat-big:hover { border-color: rgba(0,229,255,0.2); }
+    .stat-icon { font-size: 24px; margin-bottom: 10px; }
+    .stat-num { font-size: 36px; font-weight: 700; font-family: var(--mono); }
+    .stat-unit { font-size: 14px; color: var(--muted); margin-left: 4px; }
+    .stat-name { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .stat-trend { font-size: 11px; margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+
+    /* LOADING SPINNER */
+    .spinner {
+      width: 24px; height: 24px; border: 2px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* MOBILE */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .optimizer-layout { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      header { padding: 12px 16px; }
+      .page { padding: 16px; }
+      nav button span { display: none; }
+      .hero-title { font-size: 32px; }
+    }
+
+    /* FLOW DIAGRAM */
+    .flow { display: flex; align-items: center; gap: 0; overflow-x: auto; padding: 16px 0; }
+    .flow-step {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px; min-width: 120px; text-align: center;
+      flex-shrink: 0; transition: border-color 0.2s;
+    }
+    .flow-step.active-step { border-color: var(--accent); box-shadow: 0 0 16px rgba(0,229,255,0.15); }
+    .flow-step-num { font-family: var(--mono); font-size: 10px; color: var(--accent); margin-bottom: 4px; }
+    .flow-step-name { font-size: 12px; font-weight: 600; }
+    .flow-step-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .flow-arrow { font-size: 18px; color: var(--muted); margin: 0 8px; flex-shrink: 0; }
+
+    /* ROI TABLE */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; font-size: 11px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+    td { padding: 12px 12px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+    .change-pos { color: var(--green); font-family: var(--mono); font-weight: 600; }
+    .change-neg { color: var(--red); font-family: var(--mono); }
+
+    /* RANGE LABEL */
+    .range-wrap { margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <div class="logo-text">MANUFACTURING.AI</div>
+      <div class="logo-sub">Optimization Engine v1.0</div>
+    </div>
+  </div>
+  <nav>
+    <button class="active" onclick="showPage('overview')" data-page="overview">📊 <span>Overview</span></button>
+    <button onclick="showPage('optimizer')" data-page="optimizer">⚙️ <span>Optimizer</span></button>
+    <button onclick="showPage('signatures')" data-page="signatures">🏆 <span>Golden Sig.</span></button>
+    <button onclick="showPage('batches')" data-page="batches">📦 <span>Batches</span></button>
+    <button onclick="showPage('analytics')" data-page="analytics">📈 <span>Analytics</span></button>
+  </nav>
+  <div class="status-pill">
+    <div class="status-dot"></div>
+    LIVE · Batch #A-2847
+  </div>
+</header>
+
+<!-- TOAST -->
+<div id="toast">
+  <div class="toast-icon" id="toastIcon">✅</div>
+  <div class="toast-msg">
+    <div class="toast-title" id="toastTitle">Success</div>
+    <div class="toast-sub" id="toastSub">Action completed.</div>
+  </div>
+</div>
+
+<!-- ====== PAGE: OVERVIEW ====== -->
+<div id="page-overview" class="page active">
+  <div class="live-ticker">
+    <div class="ticker-label">LIVE FEED</div>
+    <div class="ticker-content">
+      ⚡ Batch A-2847 — Energy: 312 kWh · Yield: 94.2% · CO₂e: 186 kg — OPTIMIZED ✓ &nbsp;&nbsp;|&nbsp;&nbsp;
+      🏆 Golden Signature GS-003 applied to Line 2 &nbsp;&nbsp;|&nbsp;&nbsp;
+      ⚠️ Temperature drift detected on Kiln-7 — predictive alert issued &nbsp;&nbsp;|&nbsp;&nbsp;
+      🌱 CO₂e savings this week: 2,340 kg · Energy saved: 4,812 kWh &nbsp;&nbsp;|&nbsp;&nbsp;
+      🔄 Model drift check passed — ADWIN stable · Last retrain: 2h ago
+    </div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <div class="tag">TRACK B · OPTIMIZATION ENGINE</div>
+      <div class="hero-title">
+        Adaptive Multi-Objective<br>
+        <span class="grad">Optimization</span><br>
+        for Batch Processes
+      </div>
+      <div class="hero-desc">
+        AI-driven framework using NSGA-II Pareto optimization with Golden Signature management.
+        Real-time energy, yield, and CO₂e balancing with human-in-the-loop control.
+      </div>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('optimizer')">Run Optimizer →</button>
+        <button class="btn-outline" onclick="showPage('signatures')">View Golden Signatures</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div style="font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 16px;">
+        CURRENT BATCH METRICS · A-2847
+      </div>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-label">Energy / Batch</div>
+          <div class="metric-value cyan" id="hm-energy">312 <small style="font-size:14px">kWh</small></div>
+          <div class="metric-delta delta-up">↓ 8.3% vs baseline</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Yield</div>
+          <div class="metric-value green" id="hm-yield">94.2<small style="font-size:14px">%</small></div>
+          <div class="metric-delta delta-up">↑ 2.1% vs baseline</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">CO₂e / Batch</div>
+          <div class="metric-value orange" id="hm-co2">186 <small style="font-size:14px">kg</small></div>
+          <div class="metric-delta delta-up">↓ 11.4% vs baseline</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Quality Score</div>
+          <div class="metric-value purple" id="hm-quality">97.8<small style="font-size:14px">%</small></div>
+          <div class="metric-delta delta-up">↑ 0.9% vs baseline</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section-header">
+    <div class="section-title">Platform Performance</div>
+    <div class="section-sub">Cumulative impact across all production lines since deployment</div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom: 32px;">
+    <div class="stat-big">
+      <div class="stat-icon">⚡</div>
+      <div><span class="stat-num" style="color:var(--accent)" id="s-energy">4,812</span><span class="stat-unit">kWh</span></div>
+      <div class="stat-name">Energy Saved This Week</div>
+      <div class="stat-trend delta-up">↑ 12% vs last week</div>
+    </div>
+    <div class="stat-big">
+      <div class="stat-icon">🌱</div>
+      <div><span class="stat-num" style="color:var(--green)" id="s-co2">2,340</span><span class="stat-unit">kg CO₂e</span></div>
+      <div class="stat-name">Carbon Reduction This Week</div>
+      <div class="stat-trend delta-up">↑ 14% vs last week</div>
+    </div>
+    <div class="stat-big">
+      <div class="stat-icon">🏆</div>
+      <div><span class="stat-num" style="color:#a78bfa">12</span></div>
+      <div class="stat-name">Active Golden Signatures</div>
+      <div class="stat-trend" style="color:var(--muted)">3 updated this week</div>
+    </div>
+    <div class="stat-big">
+      <div class="stat-icon">📦</div>
+      <div><span class="stat-num" style="color:var(--orange)">287</span></div>
+      <div class="stat-name">Batches Optimized</div>
+      <div class="stat-trend delta-up">↑ 94.1% acceptance rate</div>
+    </div>
+  </div>
+
+  <!-- Pipeline Flow -->
+  <div class="section-header">
+    <div class="section-title">Optimization Pipeline</div>
+    <div class="section-sub">6-step adaptive correction framework</div>
+  </div>
+  <div class="card" style="margin-bottom:32px;">
+    <div class="flow" id="pipeline-flow">
+      <div class="flow-step active-step">
+        <div class="flow-step-num">STEP 01</div>
+        <div class="flow-step-name">Data Ingestion</div>
+        <div class="flow-step-sub">IIoT + Smart Meters</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 02</div>
+        <div class="flow-step-name">Feature Eng.</div>
+        <div class="flow-step-sub">Derived Variables</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 03</div>
+        <div class="flow-step-name">Batch Profile</div>
+        <div class="flow-step-sub">Process Fingerprint</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 04</div>
+        <div class="flow-step-name">Pareto Match</div>
+        <div class="flow-step-sub">GS Comparison</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 05</div>
+        <div class="flow-step-name">Adapt. Correct.</div>
+        <div class="flow-step-sub">Real-time Adjust</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 06</div>
+        <div class="flow-step-name">Learning</div>
+        <div class="flow-step-sub">Update Benchmark</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Alerts -->
+  <div class="grid-2">
+    <div>
+      <div class="section-header">
+        <div class="section-title">Recent Alerts</div>
+        <div class="section-sub">System notifications & recommendations</div>
+      </div>
+      <div class="card">
+        <div class="alert-item alert-success">
+          <div class="alert-icon">✅</div>
+          <div class="alert-text">
+            <div class="alert-title">Golden Signature Applied</div>
+            <div class="alert-desc">GS-003 (Max Yield + Min Energy) applied to Batch A-2847 — acceptance confirmed</div>
+          </div>
+          <div class="alert-time">2m ago</div>
+        </div>
+        <div class="alert-item alert-warn">
+          <div class="alert-icon">⚠️</div>
+          <div class="alert-text">
+            <div class="alert-title">Temperature Drift — Kiln-7</div>
+            <div class="alert-desc">Process parameter deviation detected. Energy pattern shift correlated with heating element wear.</div>
+          </div>
+          <div class="alert-time">18m ago</div>
+        </div>
+        <div class="alert-item alert-info">
+          <div class="alert-icon">🔄</div>
+          <div class="alert-text">
+            <div class="alert-title">Model Retrain Triggered</div>
+            <div class="alert-desc">ADWIN drift detector flagged residual shift on Yield target. Retraining completed — RMSE improved 3.1%</div>
+          </div>
+          <div class="alert-time">2h ago</div>
+        </div>
+        <div class="alert-item alert-info">
+          <div class="alert-icon">🌱</div>
+          <div class="alert-text">
+            <div class="alert-title">CO₂e Cap Approaching</div>
+            <div class="alert-desc">Line 3 at 88% of daily emission allowance. Adaptive target tightened for next 4 batches.</div>
+          </div>
+          <div class="alert-time">3h ago</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-header">
+        <div class="section-title">ROI Summary</div>
+        <div class="section-sub">Projected annual impact</div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Baseline</th>
+              <th>With AI</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Energy / batch</td>
+              <td style="color:var(--muted)">340 kWh</td>
+              <td>312 kWh</td>
+              <td class="change-pos">−8.2%</td>
+            </tr>
+            <tr>
+              <td>Yield</td>
+              <td style="color:var(--muted)">92.3%</td>
+              <td>94.2%</td>
+              <td class="change-pos">+2.1%</td>
+            </tr>
+            <tr>
+              <td>CO₂e / batch</td>
+              <td style="color:var(--muted)">210 kg</td>
+              <td>186 kg</td>
+              <td class="change-pos">−11.4%</td>
+            </tr>
+            <tr>
+              <td>Downtime</td>
+              <td style="color:var(--muted)">18 h/mo</td>
+              <td>14 h/mo</td>
+              <td class="change-pos">−22.2%</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">Annual Savings</td>
+              <td></td>
+              <td style="font-weight:600; color:var(--green)">~$380K</td>
+              <td class="change-pos">ROI: 190%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: OPTIMIZER ====== -->
+<div id="page-optimizer" class="page">
+  <div class="section-header">
+    <div class="tag">NSGA-II · PARETO OPTIMIZATION</div>
+    <div class="section-title">Multi-Objective Optimizer</div>
+    <div class="section-sub">Adjust objective weights, set constraints, and run NSGA-II to find Pareto-optimal solutions</div>
+  </div>
+
+  <div class="optimizer-layout">
+    <!-- PARAMS PANEL -->
+    <div class="params-panel">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:20px;">
+        ▸ OBJECTIVE WEIGHTS
+      </div>
+
+      <div class="range-wrap">
+        <div class="param-label">Energy Efficiency <span class="param-val" id="w-energy-val">0.35</span></div>
+        <input type="range" min="0" max="1" step="0.05" value="0.35" id="w-energy" oninput="updateWeights()">
+      </div>
+      <div class="range-wrap">
+        <div class="param-label">Yield Maximization <span class="param-val" id="w-yield-val">0.30</span></div>
+        <input type="range" min="0" max="1" step="0.05" value="0.30" id="w-yield" oninput="updateWeights()">
+      </div>
+      <div class="range-wrap">
+        <div class="param-label">CO₂e Reduction <span class="param-val" id="w-co2-val">0.20</span></div>
+        <input type="range" min="0" max="1" step="0.05" value="0.20" id="w-co2" oninput="updateWeights()">
+      </div>
+      <div class="range-wrap">
+        <div class="param-label">Quality Score <span class="param-val" id="w-quality-val">0.15</span></div>
+        <input type="range" min="0" max="1" step="0.05" value="0.15" id="w-quality" oninput="updateWeights()">
+      </div>
+
+      <hr class="divider" style="margin:16px 0;">
+
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:20px;">
+        ▸ PROCESS PARAMETERS
+      </div>
+
+      <div class="range-wrap">
+        <div class="param-label">Temperature <span class="param-val" id="p-temp-val">720°C</span></div>
+        <input type="range" min="600" max="900" step="10" value="720" id="p-temp" oninput="document.getElementById('p-temp-val').textContent=this.value+'°C'">
+      </div>
+      <div class="range-wrap">
+        <div class="param-label">Hold Time <span class="param-val" id="p-hold-val">45 min</span></div>
+        <input type="range" min="20" max="90" step="5" value="45" id="p-hold" oninput="document.getElementById('p-hold-val').textContent=this.value+' min'">
+      </div>
+      <div class="range-wrap">
+        <div class="param-label">Feed Rate <span class="param-val" id="p-feed-val">82 kg/h</span></div>
+        <input type="range" min="40" max="120" step="2" value="82" id="p-feed" oninput="document.getElementById('p-feed-val').textContent=this.value+' kg/h'">
+      </div>
+      <div class="range-wrap">
+        <div class="param-label">Pressure <span class="param-val" id="p-pres-val">2.4 bar</span></div>
+        <input type="range" min="1" max="5" step="0.1" value="2.4" id="p-pres" oninput="document.getElementById('p-pres-val').textContent=parseFloat(this.value).toFixed(1)+' bar'">
+      </div>
+
+      <hr class="divider" style="margin:16px 0;">
+
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:16px;">
+        ▸ ALGORITHM SETTINGS
+      </div>
+      <div class="range-wrap">
+        <div class="param-label">Population (N) <span class="param-val" id="a-pop-val">200</span></div>
+        <input type="range" min="50" max="500" step="50" value="200" id="a-pop" oninput="document.getElementById('a-pop-val').textContent=this.value">
+      </div>
+      <div class="range-wrap">
+        <div class="param-label">Max Generations <span class="param-val" id="a-gen-val">500</span></div>
+        <input type="range" min="100" max="1000" step="100" value="500" id="a-gen" oninput="document.getElementById('a-gen-val').textContent=this.value">
+      </div>
+
+      <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="runOptimizer()" id="run-btn">
+        ⚡ Run NSGA-II Optimizer
+      </button>
+      <button class="btn-outline" style="width:100%;margin-top:8px;" onclick="resetOptimizer()">
+        ↺ Reset
+      </button>
+    </div>
+
+    <!-- RESULTS PANEL -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <!-- Pareto Chart -->
+      <div class="chart-area">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;">PARETO FRONT</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:2px;">Energy vs Yield trade-off space</div>
+          </div>
+          <div id="pareto-status" style="font-family:var(--mono);font-size:11px;color:var(--muted);">Ready to optimize</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="paretoChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Recommendation -->
+      <div class="card">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:12px;">
+          ▸ OPTIMIZER RECOMMENDATION
+        </div>
+        <div id="rec-placeholder" style="color:var(--muted);font-size:13px;text-align:center;padding:32px 0;">
+          Run the optimizer to generate Pareto-optimal recommendations
+        </div>
+        <div id="rec-content" style="display:none;">
+          <div class="recommendation-box">
+            <div class="rec-title">▸ OPTIMAL PARAMETER SET · PARETO RANK 1</div>
+            <div class="rec-params">
+              <div class="rec-param">
+                <div class="rec-param-name">Temperature</div>
+                <div class="rec-param-val" id="rec-temp">—</div>
+                <div class="rec-param-unit">°C</div>
+              </div>
+              <div class="rec-param">
+                <div class="rec-param-name">Hold Time</div>
+                <div class="rec-param-val" id="rec-hold">—</div>
+                <div class="rec-param-unit">minutes</div>
+              </div>
+              <div class="rec-param">
+                <div class="rec-param-name">Feed Rate</div>
+                <div class="rec-param-val" id="rec-feed">—</div>
+                <div class="rec-param-unit">kg/h</div>
+              </div>
+              <div class="rec-param">
+                <div class="rec-param-name">Pred. Energy</div>
+                <div class="rec-param-val" id="rec-energy" style="color:var(--accent)">—</div>
+                <div class="rec-param-unit">kWh/batch</div>
+              </div>
+              <div class="rec-param">
+                <div class="rec-param-name">Pred. Yield</div>
+                <div class="rec-param-val" id="rec-yield" style="color:var(--green)">—</div>
+                <div class="rec-param-unit">%</div>
+              </div>
+              <div class="rec-param">
+                <div class="rec-param-name">Pred. CO₂e</div>
+                <div class="rec-param-val" id="rec-co2" style="color:var(--orange)">—</div>
+                <div class="rec-param-unit">kg/batch</div>
+              </div>
+            </div>
+          </div>
+          <div class="action-btns">
+            <button class="btn-accept" onclick="acceptRec()">✅ Accept & Apply</button>
+            <button class="btn-reject" onclick="rejectRec()">✗ Reject</button>
+            <button class="btn-reprioritize" onclick="reprioritizeRec()">⟳ Reprioritize Targets</button>
+            <button class="btn-outline" onclick="saveAsGS()">🏆 Save as Golden Signature</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress display -->
+      <div class="card" id="progress-card" style="display:none;">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:12px;">
+          ▸ OPTIMIZATION PROGRESS
+        </div>
+        <div id="gen-log" style="font-family:var(--mono);font-size:11px;color:var(--muted);max-height:120px;overflow-y:auto;line-height:1.8;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: GOLDEN SIGNATURES ====== -->
+<div id="page-signatures" class="page">
+  <div class="section-header">
+    <div class="tag">PARETO-OPTIMAL · SELF-IMPROVING</div>
+    <div class="section-title">Golden Signature Library</div>
+    <div class="section-sub">Pre-computed optimal parameter vectors for common objective-priority combinations. Click any signature to apply.</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="card">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-family:var(--mono);">SIMILARITY METRIC</div>
+      <div style="font-size:13px;color:var(--text);">d(b, GS<sub>i</sub>) = ‖W(x<sub>b</sub> − x<sub>GS<sub>i</sub></sub>)‖₂</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;">Weighted Euclidean distance normalized by feature variance</div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-family:var(--mono);">UPDATE RULE</div>
+      <div style="font-size:13px;color:var(--text);">GS<sub>i</sub> ← x<sub>new</sub> if perf<sub>new</sub> > perf<sub>GS</sub> + ε</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;">ε = μ<sub>noise</sub> + 2σ<sub>noise</sub> from rolling 30-batch window</div>
+    </div>
+  </div>
+
+  <div id="gs-grid" class="grid-3" style="margin-bottom:32px;">
+    <!-- Dynamically rendered -->
+  </div>
+
+  <div class="card" id="gs-detail" style="display:none;">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:16px;">
+      ▸ SIGNATURE DETAILS
+    </div>
+    <div id="gs-detail-content"></div>
+    <div class="action-btns" style="margin-top:16px;">
+      <button class="btn-accept" onclick="applyGS()">✅ Apply to Next Batch</button>
+      <button class="btn-outline" onclick="document.getElementById('gs-detail').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: BATCHES ====== -->
+<div id="page-batches" class="page">
+  <div class="section-header">
+    <div class="tag">REAL-TIME MONITORING</div>
+    <div class="section-title">Batch History</div>
+    <div class="section-sub">Last 20 batches — energy, yield, and CO₂e tracking</div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:24px;">
+    <div class="chart-area">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:12px;">ENERGY TREND</div>
+      <div class="chart-wrap" style="height:200px;"><canvas id="energyChart"></canvas></div>
+    </div>
+    <div class="chart-area">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--green);margin-bottom:12px;">YIELD TREND</div>
+      <div class="chart-wrap" style="height:200px;"><canvas id="yieldChart"></canvas></div>
+    </div>
+    <div class="chart-area">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--orange);margin-bottom:12px;">CO₂e TREND</div>
+      <div class="chart-wrap" style="height:200px;"><canvas id="co2Chart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;">▸ BATCH LOG</div>
+      <div style="display:flex;gap:16px;font-size:12px;color:var(--muted);">
+        <span>■ <span style="color:var(--accent)">Energy</span></span>
+        <span>■ <span style="color:var(--green)">Yield</span></span>
+        <span>■ <span style="color:var(--orange)">CO₂e</span></span>
+      </div>
+    </div>
+    <div id="batch-list"></div>
+  </div>
+</div>
+
+<!-- ====== PAGE: ANALYTICS ====== -->
+<div id="page-analytics" class="page">
+  <div class="section-header">
+    <div class="tag">PERFORMANCE ANALYTICS</div>
+    <div class="section-title">Model & System Analytics</div>
+    <div class="section-sub">Prediction metrics, drift detection status, and optimization outcomes</div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="stat-big">
+      <div class="stat-icon">🎯</div>
+      <div><span class="stat-num" style="color:var(--green)">91.4</span><span class="stat-unit">%</span></div>
+      <div class="stat-name">Band Accuracy (±5%)</div>
+      <div class="stat-trend delta-up">↑ 2.1% after retrain</div>
+    </div>
+    <div class="stat-big">
+      <div class="stat-icon">📉</div>
+      <div><span class="stat-num" style="color:var(--accent)">18.3</span><span class="stat-unit">kWh</span></div>
+      <div class="stat-name">RMSE — Energy Model</div>
+      <div class="stat-trend delta-up">↓ 15.2% vs baseline</div>
+    </div>
+    <div class="stat-big">
+      <div class="stat-icon">🔄</div>
+      <div><span class="stat-num" style="color:#a78bfa)">4</span></div>
+      <div class="stat-name">Model Retrains (30d)</div>
+      <div class="stat-trend" style="color:var(--muted)">ADWIN triggered ×2</div>
+    </div>
+    <div class="stat-big">
+      <div class="stat-icon">✅</div>
+      <div><span class="stat-num" style="color:var(--orange)">94.1</span><span class="stat-unit">%</span></div>
+      <div class="stat-name">Operator Acceptance Rate</div>
+      <div class="stat-trend delta-up">↑ vs 87% last month</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="chart-area">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:12px;">PREDICTION ACCURACY OVER TIME</div>
+      <div class="chart-wrap" style="height:240px;"><canvas id="accuracyChart"></canvas></div>
+    </div>
+    <div class="chart-area">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:12px;">OBJECTIVE DISTRIBUTION — ACCEPTED BATCHES</div>
+      <div class="chart-wrap" style="height:240px;"><canvas id="radarChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:16px;">▸ RISK REGISTER</div>
+    <table>
+      <thead>
+        <tr><th>Risk</th><th>Impact</th><th>Status</th><th>Mitigation</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Sensor noise / drift</td>
+          <td><span class="status-tag" style="background:rgba(239,68,68,0.15);color:var(--red);">HIGH</span></td>
+          <td><span class="status-tag st-opt">MITIGATED</span></td>
+          <td style="color:var(--muted);font-size:12px;">Kalman filtering + IQR outlier detection active</td>
+        </tr>
+        <tr>
+          <td>Missing data</td>
+          <td><span class="status-tag" style="background:rgba(245,158,11,0.15);color:var(--orange);">MED</span></td>
+          <td><span class="status-tag st-opt">MITIGATED</span></td>
+          <td style="color:var(--muted);font-size:12px;">MICE imputation + forward-fill for time series</td>
+        </tr>
+        <tr>
+          <td>Model overfitting</td>
+          <td><span class="status-tag" style="background:rgba(245,158,11,0.15);color:var(--orange);">MED</span></td>
+          <td><span class="status-tag st-opt">MITIGATED</span></td>
+          <td style="color:var(--muted);font-size:12px;">L2 regularization + early stopping + rolling-window CV</td>
+        </tr>
+        <tr>
+          <td>Optimization convergence</td>
+          <td><span class="status-tag" style="background:rgba(245,158,11,0.15);color:var(--orange);">MED</span></td>
+          <td><span class="status-tag st-warn">MONITORING</span></td>
+          <td style="color:var(--muted);font-size:12px;">Population diversity metrics + restart heuristics</td>
+        </tr>
+        <tr>
+          <td>Human override conflicts</td>
+          <td><span class="status-tag" style="background:rgba(245,158,11,0.15);color:var(--orange);">MED</span></td>
+          <td><span class="status-tag st-opt">MITIGATED</span></td>
+          <td style="color:var(--muted);font-size:12px;">Override logged with confidence score + operator reason</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let paretoChart, energyChart, yieldChart, co2Chart, accuracyChart, radarChart;
+let currentRecommendation = null;
+let selectedGS = null;
+const batchData = generateBatchData();
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-page') === name);
+  });
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'batches') initBatchCharts();
+  if (name === 'analytics') initAnalyticsCharts();
+  if (name === 'signatures') renderGoldenSignatures();
+}
+
+// ===== TOAST =====
+function showToast(title, sub, type='success') {
+  const t = document.getElementById('toast');
+  const icons = { success: '✅', error: '❌', warn: '⚠️', info: '🔄' };
+  t.className = type === 'success' ? 'show' : `show ${type}`;
+  document.getElementById('toastIcon').textContent = icons[type] || '✅';
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastSub').textContent = sub;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ===== BATCH DATA =====
+function generateBatchData() {
+  const data = [];
+  for (let i = 0; i < 20; i++) {
+    const optimized = Math.random() > 0.3;
+    data.push({
+      id: `A-${2828 + i}`,
+      energy: optimized ? 295 + Math.random() * 30 : 325 + Math.random() * 30,
+      yield: optimized ? 93 + Math.random() * 3 : 89 + Math.random() * 4,
+      co2: optimized ? 175 + Math.random() * 25 : 200 + Math.random() * 25,
+      status: optimized ? 'OPTIMIZED' : (Math.random() > 0.5 ? 'NORMAL' : 'WARNING'),
+      quality: optimized ? 96 + Math.random() * 3 : 92 + Math.random() * 4
+    });
+  }
+  return data;
+}
+
+// ===== WEIGHTS =====
+function updateWeights() {
+  ['energy','yield','co2','quality'].forEach(k => {
+    const v = parseFloat(document.getElementById('w-'+k).value);
+    document.getElementById('w-'+k+'-val').textContent = v.toFixed(2);
+  });
+}
+
+// ===== OPTIMIZER =====
+async function runOptimizer() {
+  const btn = document.getElementById('run-btn');
+  btn.innerHTML = '<span class="spinner"></span> Running NSGA-II...';
+  btn.disabled = true;
+
+  document.getElementById('progress-card').style.display = 'block';
+  const log = document.getElementById('gen-log');
+  log.innerHTML = '';
+  document.getElementById('rec-placeholder').style.display = 'block';
+  document.getElementById('rec-content').style.display = 'none';
+  document.getElementById('pareto-status').textContent = 'Optimizing...';
+
+  const N = parseInt(document.getElementById('a-pop').value);
+  const G = parseInt(document.getElementById('a-gen').value);
+
+  // Simulate generation progress
+  const steps = [0, 50, 100, 200, 300, 400, G];
+  for (let s of steps) {
+    await sleep(300);
+    const gd = (0.05 / (s + 1) + Math.random() * 0.001).toFixed(5);
+    log.innerHTML += `Gen ${String(s).padStart(4,' ')} | Pareto front: ${Math.min(s+8,42)} solutions | GD: ${gd}\n`;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  await sleep(200);
+
+  // Generate Pareto front data
+  const paretoPoints = generateParetoFront(50);
+  const dominated = generateDominated(80);
+  renderParetoChart(paretoPoints, dominated);
+
+  // Best recommendation
+  const w_e = parseFloat(document.getElementById('w-energy').value);
+  const w_y = parseFloat(document.getElementById('w-yield').value);
+  const best = selectBestSolution(paretoPoints, w_e, w_y);
+  currentRecommendation = best;
+
+  document.getElementById('rec-temp').textContent = Math.round(best.temp);
+  document.getElementById('rec-hold').textContent = Math.round(best.hold);
+  document.getElementById('rec-feed').textContent = Math.round(best.feed);
+  document.getElementById('rec-energy').textContent = Math.round(best.energy);
+  document.getElementById('rec-yield').textContent = best.yield.toFixed(1);
+  document.getElementById('rec-co2').textContent = Math.round(best.co2);
+
+  document.getElementById('rec-placeholder').style.display = 'none';
+  document.getElementById('rec-content').style.display = 'block';
+  document.getElementById('pareto-status').textContent = `${paretoPoints.length} Pareto-optimal solutions found`;
+
+  log.innerHTML += `\n✅ Convergence achieved: GD < 1e-4\nPareto front: 42 solutions\nRuntime: ~3.2 min\n`;
+  log.scrollTop = log.scrollHeight;
+
+  btn.innerHTML = '⚡ Run NSGA-II Optimizer';
+  btn.disabled = false;
+
+  showToast('Optimization Complete', `42 Pareto-optimal solutions found. Best recommendation ready.`);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function generateParetoFront(n) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / n;
+    const noise = () => (Math.random() - 0.5) * 8;
+    const energy = 280 + t * 80 + noise();
+    const yield_ = 96 - t * 8 + noise() * 0.3;
+    const temp = 620 + t * 260 + noise() * 2;
+    const hold = 25 + t * 50 + noise();
+    const feed = 115 - t * 60 + noise();
+    const co2 = energy * 0.61 + noise() * 5;
+    pts.push({ energy, yield: yield_, temp, hold, feed, co2, pareto: true });
+  }
+  return pts;
+}
+
+function generateDominated(n) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    pts.push({
+      energy: 290 + Math.random() * 110,
+      yield: 84 + Math.random() * 12,
+      pareto: false
+    });
+  }
+  return pts;
+}
+
+function selectBestSolution(pts, w_e, w_y) {
+  let best = null, bestScore = Infinity;
+  for (const p of pts) {
+    const score = w_e * (p.energy / 360) - w_y * (p.yield / 96);
+    if (score < bestScore) { bestScore = score; best = p; }
+  }
+  return best;
+}
+
+function renderParetoChart(pareto, dominated) {
+  if (paretoChart) paretoChart.destroy();
+  const ctx = document.getElementById('paretoChart').getContext('2d');
+  paretoChart = new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: 'Pareto-Optimal',
+          data: pareto.map(p => ({ x: p.energy, y: p.yield })),
+          backgroundColor: 'rgba(0,229,255,0.8)',
+          pointRadius: 6,
+          pointHoverRadius: 8,
+        },
+        {
+          label: 'Dominated Solutions',
+          data: dominated.map(p => ({ x: p.energy, y: p.yield })),
+          backgroundColor: 'rgba(100,116,139,0.35)',
+          pointRadius: 4,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#64748b', font: { family: 'Space Mono', size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: (c) => `Energy: ${c.parsed.x.toFixed(1)} kWh | Yield: ${c.parsed.y.toFixed(1)}%`
+          }
+        }
+      },
+      scales: {
+        x: { title: { display: true, text: 'Energy (kWh/batch)', color: '#64748b' }, grid: { color: '#1e2d45' }, ticks: { color: '#64748b' } },
+        y: { title: { display: true, text: 'Yield (%)', color: '#64748b' }, grid: { color: '#1e2d45' }, ticks: { color: '#64748b' } }
+      }
+    }
+  });
+}
+
+function resetOptimizer() {
+  if (paretoChart) { paretoChart.destroy(); paretoChart = null; }
+  document.getElementById('rec-placeholder').style.display = 'block';
+  document.getElementById('rec-content').style.display = 'none';
+  document.getElementById('progress-card').style.display = 'none';
+  document.getElementById('pareto-status').textContent = 'Ready to optimize';
+  // Reset sliders
+  document.getElementById('w-energy').value = 0.35; document.getElementById('w-energy-val').textContent = '0.35';
+  document.getElementById('w-yield').value = 0.30; document.getElementById('w-yield-val').textContent = '0.30';
+  document.getElementById('w-co2').value = 0.20; document.getElementById('w-co2-val').textContent = '0.20';
+  document.getElementById('w-quality').value = 0.15; document.getElementById('w-quality-val').textContent = '0.15';
+}
+
+function acceptRec() {
+  showToast('Recommendation Accepted', 'Optimal parameters applied to next batch. Golden Signature updated.', 'success');
+  document.getElementById('rec-content').innerHTML += `<div style="margin-top:12px;padding:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;font-size:12px;color:var(--green);">✅ Applied to Batch A-2848 — Operator: System Auto-Accept</div>`;
+}
+
+function rejectRec() {
+  showToast('Recommendation Rejected', 'Override logged. Operator reason required for audit trail.', 'warn');
+}
+
+function reprioritizeRec() {
+  showToast('Targets Reprioritized', 'Adjust weights above and re-run optimizer to get new recommendation.', 'info');
+  document.getElementById('w-co2').value = 0.40; document.getElementById('w-co2-val').textContent = '0.40';
+}
+
+function saveAsGS() {
+  if (!currentRecommendation) return;
+  showToast('Golden Signature Saved', 'GS-NEW saved to library. Will appear in Golden Signatures tab.', 'success');
+}
+
+// ===== GOLDEN SIGNATURES =====
+const gsData = [
+  { id: 'GS-001', name: 'Max Yield + Min Energy', badge: 'badge-green', badgeText: 'ACTIVE',
+    energy: 298, yield: 95.8, co2: 182, quality: 97.2, temp: 695, hold: 42, feed: 88,
+    desc: 'Best known parameter set balancing maximum yield with minimum energy consumption per batch.' },
+  { id: 'GS-002', name: 'Optimal Quality + Best Yield', badge: 'badge-purple', badgeText: 'ACTIVE',
+    energy: 315, yield: 94.5, co2: 192, quality: 98.9, temp: 740, hold: 55, feed: 75,
+    desc: 'Prioritizes output quality and yield. Slight energy cost increase accepted for higher grade output.' },
+  { id: 'GS-003', name: 'Max Performance + Min Carbon', badge: 'badge-orange', badgeText: 'ACTIVE',
+    energy: 285, yield: 93.1, co2: 168, quality: 96.5, temp: 680, hold: 38, feed: 95,
+    desc: 'Carbon-optimized configuration. Minimizes CO₂e emissions while maintaining uptime performance.' },
+  { id: 'GS-004', name: 'Balanced Multi-Objective', badge: 'badge-cyan', badgeText: 'DEFAULT',
+    energy: 308, yield: 94.2, co2: 186, quality: 97.8, temp: 720, hold: 45, feed: 82,
+    desc: 'Default balanced configuration. Equal weights across all objectives. Suitable for standard batches.' },
+  { id: 'GS-005', name: 'High Throughput Mode', badge: 'badge-orange', badgeText: 'STAGED',
+    energy: 332, yield: 96.4, co2: 204, quality: 95.1, temp: 755, hold: 35, feed: 112,
+    desc: 'Maximum throughput configuration. Higher energy and emissions accepted for volume output targets.' },
+  { id: 'GS-006', name: 'Regulatory Compliance Mode', badge: 'badge-green', badgeText: 'ACTIVE',
+    energy: 290, yield: 91.8, co2: 155, quality: 96.8, temp: 665, hold: 48, feed: 78,
+    desc: 'Strictly respects EU ETS emission cap. Optimized within hard regulatory constraint boundaries.' },
+];
+
+function renderGoldenSignatures() {
+  const grid = document.getElementById('gs-grid');
+  grid.innerHTML = gsData.map((gs, i) => `
+    <div class="gs-card" onclick="selectGS(${i})" id="gsc-${i}">
+      <div class="gs-badge ${gs.badge}">${gs.badgeText}</div>
+      <div class="gs-title">${gs.id} · ${gs.name}</div>
+      <div class="gs-metrics">
+        <div class="gs-metric">Energy <span>${gs.energy} kWh</span></div>
+        <div class="gs-metric">Yield <span>${gs.yield}%</span></div>
+        <div class="gs-metric">CO₂e <span>${gs.co2} kg</span></div>
+        <div class="gs-metric">Quality <span>${gs.quality}%</span></div>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--muted);">${gs.desc}</div>
+    </div>
+  `).join('');
+}
+
+function selectGS(i) {
+  document.querySelectorAll('.gs-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('gsc-' + i).classList.add('selected');
+  selectedGS = gsData[i];
+  const detail = document.getElementById('gs-detail');
+  detail.style.display = 'block';
+  document.getElementById('gs-detail-content').innerHTML = `
+    <div class="rec-params">
+      <div class="rec-param">
+        <div class="rec-param-name">Temperature</div>
+        <div class="rec-param-val" style="color:var(--accent)">${selectedGS.temp}</div>
+        <div class="rec-param-unit">°C</div>
+      </div>
+      <div class="rec-param">
+        <div class="rec-param-name">Hold Time</div>
+        <div class="rec-param-val" style="color:var(--accent)">${selectedGS.hold}</div>
+        <div class="rec-param-unit">minutes</div>
+      </div>
+      <div class="rec-param">
+        <div class="rec-param-name">Feed Rate</div>
+        <div class="rec-param-val" style="color:var(--accent)">${selectedGS.feed}</div>
+        <div class="rec-param-unit">kg/h</div>
+      </div>
+      <div class="rec-param">
+        <div class="rec-param-name">Energy</div>
+        <div class="rec-param-val" style="color:var(--accent)">${selectedGS.energy}</div>
+        <div class="rec-param-unit">kWh/batch</div>
+      </div>
+      <div class="rec-param">
+        <div class="rec-param-name">Yield</div>
+        <div class="rec-param-val" style="color:var(--green)">${selectedGS.yield}%</div>
+        <div class="rec-param-unit">%</div>
+      </div>
+      <div class="rec-param">
+        <div class="rec-param-name">CO₂e</div>
+        <div class="rec-param-val" style="color:var(--orange)">${selectedGS.co2}</div>
+        <div class="rec-param-unit">kg/batch</div>
+      </div>
+    </div>
+  `;
+  detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function applyGS() {
+  if (!selectedGS) return;
+  showToast(`${selectedGS.id} Applied`, `Parameters sent to next batch. Monitoring active.`, 'success');
+}
+
+// ===== BATCH CHARTS =====
+function initBatchCharts() {
+  const labels = batchData.map(b => b.id);
+  const makeChart = (id, label, data, color) => {
+    const existing = Chart.getChart(id);
+    if (existing) existing.destroy();
+    const ctx = document.getElementById(id).getContext('2d');
+    return new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{ label, data, borderColor: color, backgroundColor: color + '20', fill: true, tension: 0.4, pointRadius: 3 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#64748b', maxTicksLimit: 6 }, grid: { color: '#1e2d45' } },
+          y: { ticks: { color: '#64748b' }, grid: { color: '#1e2d45' } }
+        }
+      }
+    });
+  };
+
+  makeChart('energyChart', 'Energy (kWh)', batchData.map(b => b.energy.toFixed(1)), '#00e5ff');
+  makeChart('yieldChart', 'Yield (%)', batchData.map(b => b.yield.toFixed(2)), '#10b981');
+  makeChart('co2Chart', 'CO₂e (kg)', batchData.map(b => b.co2.toFixed(1)), '#f59e0b');
+
+  // Batch list
+  const list = document.getElementById('batch-list');
+  list.innerHTML = batchData.slice().reverse().map(b => {
+    const maxE = 360, maxY = 100, maxC = 240;
+    const stClass = b.status === 'OPTIMIZED' ? 'st-opt' : b.status === 'WARNING' ? 'st-warn' : 'st-normal';
+    return `
+      <div class="batch-row">
+        <div class="batch-num">${b.id}</div>
+        <div class="batch-bar-wrap">
+          <div class="batch-bars">
+            <div class="mini-bar bar-energy" style="width:${(b.energy/maxE)*120}px"></div>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${b.energy.toFixed(0)} kWh</span>
+          </div>
+          <div class="batch-bars">
+            <div class="mini-bar bar-yield" style="width:${(b.yield/maxY)*120}px"></div>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${b.yield.toFixed(1)}% yield</span>
+          </div>
+          <div class="batch-bars">
+            <div class="mini-bar bar-co2" style="width:${(b.co2/maxC)*120}px"></div>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${b.co2.toFixed(0)} kg CO₂e</span>
+          </div>
+        </div>
+        <div class="batch-status"><span class="status-tag ${stClass}">${b.status}</span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===== ANALYTICS CHARTS =====
+function initAnalyticsCharts() {
+  // Accuracy chart
+  const ex = Chart.getChart('accuracyChart');
+  if (ex) ex.destroy();
+  const ctx1 = document.getElementById('accuracyChart').getContext('2d');
+  new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: Array.from({length:30}, (_,i) => `Day ${i+1}`),
+      datasets: [
+        {
+          label: 'Energy Model',
+          data: Array.from({length:30}, (_,i) => 85 + i * 0.2 + (Math.random()-0.5)*2),
+          borderColor: '#00e5ff', fill: false, tension: 0.4, pointRadius: 2
+        },
+        {
+          label: 'Yield Model',
+          data: Array.from({length:30}, (_,i) => 83 + i * 0.25 + (Math.random()-0.5)*2),
+          borderColor: '#10b981', fill: false, tension: 0.4, pointRadius: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#64748b', font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: '#64748b', maxTicksLimit: 6 }, grid: { color: '#1e2d45' } },
+        y: { ticks: { color: '#64748b' }, grid: { color: '#1e2d45' }, min: 78, max: 98 }
+      }
+    }
+  });
+
+  // Radar chart
+  const ex2 = Chart.getChart('radarChart');
+  if (ex2) ex2.destroy();
+  const ctx2 = document.getElementById('radarChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'radar',
+    data: {
+      labels: ['Energy Eff.', 'Yield', 'Quality', 'CO₂e Red.', 'Uptime', 'Cost Savings'],
+      datasets: [
+        {
+          label: 'AI Optimized',
+          data: [88, 94, 97, 91, 89, 85],
+          borderColor: '#00e5ff', backgroundColor: 'rgba(0,229,255,0.1)',
+        },
+        {
+          label: 'Baseline',
+          data: [72, 82, 88, 70, 80, 68],
+          borderColor: '#64748b', backgroundColor: 'rgba(100,116,139,0.1)',
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#64748b', font: { size: 11 } } } },
+      scales: {
+        r: {
+          grid: { color: '#1e2d45' },
+          pointLabels: { color: '#94a3b8', font: { size: 11 } },
+          ticks: { display: false },
+          min: 0, max: 100
+        }
+      }
+    }
+  });
+}
+
+// ===== LIVE METRICS ANIMATION =====
+function animateLiveMetrics() {
+  const metrics = [
+    { id: 'hm-energy', base: 312, range: 5, suffix: ' kWh', decimals: 0 },
+    { id: 'hm-yield', base: 94.2, range: 0.3, suffix: '%', decimals: 1 },
+    { id: 'hm-co2', base: 186, range: 4, suffix: ' kg', decimals: 0 },
+    { id: 'hm-quality', base: 97.8, range: 0.2, suffix: '%', decimals: 1 },
+  ];
+  setInterval(() => {
+    metrics.forEach(m => {
+      const el = document.getElementById(m.id);
+      if (el) {
+        const val = m.base + (Math.random()-0.5)*m.range;
+        const num = m.decimals === 0 ? Math.round(val) : val.toFixed(m.decimals);
+        el.innerHTML = num + `<small style="font-size:14px">${m.suffix}</small>`;
+      }
+    });
+  }, 3000);
+}
+
+// ===== PIPELINE STEP ANIMATION =====
+function animatePipeline() {
+  const steps = document.querySelectorAll('.flow-step');
+  let current = 0;
+  setInterval(() => {
+    steps.forEach(s => s.classList.remove('active-step'));
+    steps[current].classList.add('active-step');
+    current = (current + 1) % steps.length;
+  }, 1500);
+}
+
+// ===== INIT =====
+window.onload = () => {
+  renderGoldenSignatures();
+  animateLiveMetrics();
+  animatePipeline();
+};
+</script>
+</body>
+</html>
